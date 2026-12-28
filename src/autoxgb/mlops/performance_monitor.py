@@ -201,7 +201,9 @@ class PerformanceMonitor:
             metrics["mae"] = float(mean_absolute_error(y_true, y_pred))
             metrics["mse"] = float(mean_squared_error(y_true, y_pred))
             metrics["rmse"] = float(np.sqrt(metrics["mse"]))
-            metrics["r2"] = float(r2_score(y_true, y_pred))
+            # Both names, as ModelEvaluator writes: baselines keyed
+                # "r2_score" (the trainer/CLI name) must not be skipped.
+                metrics["r2"] = metrics["r2_score"] = float(r2_score(y_true, y_pred))
 
             # MAPE is stored as a fraction (0.1 means 10%), matching sklearn.
             if not np.any(y_true == 0):
