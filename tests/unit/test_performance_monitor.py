@@ -312,3 +312,18 @@ def test_report_formats_missing_and_numeric_baselines():
 
     assert "- **mae:** None" in report
     assert "- **rmse:** 1.0000" in report
+
+
+def test_r2_score_baseline_is_checked_for_regression():
+    # The trainer/CLI name the metric "r2_score"; a baseline keyed that way
+    # must be compared, not silently skipped (issue #619).
+    monitor = _monitor({"r2_score": 0.9})
+    y_true = np.arange(20, dtype=float)
+    y_pred = y_true + np.tile([3.0, -3.0], 10)  # R² well below 0.9
+
+    metrics = monitor.log_performance(y_true, y_pred)
+
+    assert metrics["r2_score"] == metrics["r2"] < 0.9
+    assert monitor.is_degraded() is True
+    degraded = monitor.performance_history[-1]["degraded_metrics"]
+    assert [entry["metric"] for entry in degraded] == ["r2_score"]
