@@ -345,28 +345,28 @@ def test_check_leakage_handles_mixed_timezone_strings(as_of, closed_dates):
 
 
 def test_outcome_name_needs_all_of_the_targets_words():
-        # Sharing one word with the target is not a hit (issue #620): is_employed
-        # vs target is_default must not warn, while a column carrying the whole
-        # target name, and the outcome-word check, still do.
-        rng = np.random.default_rng(11)
-        n = 400
-        df = pd.DataFrame(
-            {
-                "is_employed": rng.integers(0, 2, n),
-                "is_default_flag": rng.integers(0, 2, n),
-                "chargeoff_amount": rng.uniform(0, 1000, n),
-                "is_default": rng.integers(0, 2, n),
-            }
-        )
+    # Sharing one word with the target is not a hit (issue #620): is_employed
+    # vs target is_default must not warn, while a column carrying the whole
+    # target name, and the outcome-word check, still do.
+    rng = np.random.default_rng(11)
+    n = 400
+    df = pd.DataFrame(
+        {
+            "is_employed": rng.integers(0, 2, n),
+            "is_default_flag": rng.integers(0, 2, n),
+            "chargeoff_amount": rng.uniform(0, 1000, n),
+            "is_default": rng.integers(0, 2, n),
+        }
+    )
 
-        report = check_leakage(df, "is_default")
-        warned = {f.column for f in report.findings if f.code == "outcome_name"}
+    report = check_leakage(df, "is_default")
+    warned = {f.column for f in report.findings if f.code == "outcome_name"}
 
-        assert "is_employed" not in warned
-        assert {"is_default_flag", "chargeoff_amount"} <= warned
+    assert "is_employed" not in warned
+    assert {"is_default_flag", "chargeoff_amount"} <= warned
 
 
-    def test_check_leakage_clean_data_passes():
+def test_check_leakage_clean_data_passes():
     df = credit_frame().drop(columns=LEAKS)
     report = check_leakage(df, "default", time_column="application_date")
     assert report.ok and report.findings == []
