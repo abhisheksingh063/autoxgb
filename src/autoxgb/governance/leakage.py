@@ -505,7 +505,10 @@ def check_leakage(
 
         # --- names that describe outcomes
         tokens = _tokens(name)
-        hits = sorted((tokens & _OUTCOME_WORDS) | (tokens & target_tokens))
+        # The target's own name counts only when all of its words appear:
+            # sharing one word (is_employed vs target is_default) is not a hit.
+            target_hit = target_tokens if target_tokens and target_tokens <= tokens else set()
+            hits = sorted((tokens & _OUTCOME_WORDS) | target_hit)
         if hits:
             add(
                 "outcome_name",
